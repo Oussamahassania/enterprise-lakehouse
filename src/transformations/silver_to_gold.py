@@ -15,28 +15,33 @@ monthly = (
     .orderBy("month")
 )
 
-# 2. Product performance (real product codes start with 5 digits)
+# Sales and cancellations together; negative lines subtract from the totals
+all_lines = sales.unionByName(cancellations)
+
+# 2. Product performance, net of cancellations
 products = (
-    sales.filter(F.col("StockCode").rlike("^[0-9]{5}"))
+    all_lines.filter(F.col("StockCode").rlike("^[0-9]{5}"))
     .groupBy("StockCode")
     .agg(
         F.max("Description").alias("description"),
-        F.sum("Quantity").alias("units_sold"),
-        F.round(F.sum("LineTotal"), 2).alias("revenue"),
+        F.sum("Quantity").alias("net_units"),
+        F.round(F.sum("LineTotal"), 2).alias("net_revenue"),
     )
-    .orderBy(F.desc("revenue"))
+    .orderBy(F.desc("net_revenue"))
 )
 
-# 3. Customer summary (only rows with a known customer)
+# 3. Customer summary, net of cancellations
+is_purchase = F.col("Quantity") > 0
 customers = (
-    sales.filter(F.col("CustomerID").isNotNull())
+    all_lines.filter(F.col("CustomerID").isNotNull())
     .groupBy("CustomerID")
     .agg(
-        F.countDistinct("InvoiceNo").alias("orders"),
-        F.round(F.sum("LineTotal"), 2).alias("total_spent"),
-        F.max("InvoiceDate").alias("last_purchase"),
+        F.countDistinct(F.when(is_purchase, F.col("InvoiceNo"))).alias("orders"),
+        F.round(F.sum("LineTotal"), 2).alias("net_spent"),
+        F.max(F.when(is_purchase, F.col("InvoiceDate"))).alias("last_purchase"),
     )
-    .orderBy(F.desc("total_spent"))
+    .filter(F.col("orders") > 0)
+    .orderBy(F.desc("net_spent"))
 )
 
 for name, table in {"monthly_revenue": monthly, "products": products, "customers": customers}.items():
