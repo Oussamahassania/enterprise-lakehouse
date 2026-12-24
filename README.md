@@ -1,7 +1,18 @@
-# Enterprise Lakehouse
-Bronze / Silver / Gold pipeline on the UCI Online Retail dataset, using PySpark.
+## Architecture
+
+```mermaid
+flowchart LR
+    A[Excel source] --> B[Bronze: raw Parquet]
+    B --> C[Silver: sales, cancellations, rejected]
+    C --> D[Gold: monthly revenue, products, customers]
+    D --> E[SQL analytics]
+```
+
+## Key decisions
+- Bronze keeps the data unchanged, including its problems.
+- Silver removes 5,268 duplicates and separates cancellations and rejected rows instead of deleting them.
+- Gold figures are net of cancellations, after I found that gross figures overstated top customers.
+- Rows without CustomerID are kept, since they are real sales.
 
 ## Run
-1. pip install -r requirements.txt
-2. Put "Online Retail.xlsx" in data/raw/online+retail/
-3. python src/ingestion/read_dataset.py
+python src/run_pipeline.py
