@@ -7,6 +7,7 @@ STEPS = [
     ("Silver: clean and split", "src/transformations/bronze_to_silver.py"),
     ("Gold: business tables", "src/transformations/silver_to_gold.py"),
     ("Analytics: SQL queries", "src/analytics/queries.py"),
+    ("Validation: Silver quality gate", "src/validation/check_silver.py"),
 ]
 
 for label, script in STEPS:
