@@ -1,3 +1,4 @@
+from src.utils.spark_session import get_spark
 import sys
 import time
 from pyspark.sql import SparkSession, functions as F
@@ -73,11 +74,11 @@ def run_checks(sales, cancellations, rejected, bronze):
 
 def main():
     start = time.time()
-    spark = SparkSession.builder.appName("CheckSilver").master("local[2]").getOrCreate()
+    spark = get_spark("CheckSilver")
     failures = run_checks(
-        spark.read.parquet("data/silver/sales"),
-        spark.read.parquet("data/silver/cancellations"),
-        spark.read.parquet("data/silver/rejected"),
+        spark.read.format("delta").load("data/silver/sales"),
+        spark.read.format("delta").load("data/silver/cancellations"),
+        spark.read.format("delta").load("data/silver/rejected"),
         spark.read.parquet("data/bronze/online_retail.parquet"),
     )
     print(f"{len(failures)} check(s) failed in {time.time() - start:.0f}s")

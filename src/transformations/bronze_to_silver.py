@@ -1,3 +1,4 @@
+from src.utils.spark_session import get_spark
 from pyspark.sql import SparkSession, functions as F
 
 
@@ -19,14 +20,14 @@ def transform(bronze):
 
 
 def main():
-    spark = SparkSession.builder.appName("BronzeToSilver").master("local[2]").getOrCreate()
+    spark = get_spark("BronzeToSilver")
     bronze = spark.read.parquet("data/bronze/online_retail.parquet")
 
     total = 0
     for name, table in transform(bronze).items():
         path = f"data/silver/{name}"
-        table.write.mode("overwrite").parquet(path)
-        count = spark.read.parquet(path).count()
+        table.write.format("delta").mode("overwrite").save(path)
+        count = spark.read.format("delta").load(path).count()
         total += count
         print(f"{name}: {count}")
 
@@ -34,5 +35,5 @@ def main():
     spark.stop()
 
 
-if __name__ == "__main__":  # runs only when you execute this file, not when a test imports it
+if __name__ == "__main__":
     main()
