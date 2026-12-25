@@ -1,5 +1,5 @@
 from src.utils.spark_session import get_spark
-from pyspark.sql import SparkSession, functions as F
+from pyspark.sql import SparkSession, Window, functions as F
 
 
 def transform(bronze):
@@ -9,6 +9,12 @@ def transform(bronze):
         df = df.withColumn(c, F.trim(F.col(c)))
     df = df.fillna({"Description": "UNKNOWN"})
     df = df.withColumn("LineTotal", F.round(F.col("Quantity") * F.col("UnitPrice"), 2))
+
+    # Surrogate line key: the source has none, and (InvoiceNo, StockCode) is not unique
+    key = Window.partitionBy("InvoiceNo", "StockCode").orderBy(
+        "Quantity", "UnitPrice", "InvoiceDate", "Description", "CustomerID", "Country"
+    )
+    df = df.withColumn("LineNo", F.row_number().over(key))
 
     is_cancel = F.col("InvoiceNo").startswith("C")
     is_valid = (F.col("Quantity") > 0) & (F.col("UnitPrice") > 0)
@@ -26,7 +32,7 @@ def main():
     total = 0
     for name, table in transform(bronze).items():
         path = f"data/silver/{name}"
-        table.write.format("delta").mode("overwrite").save(path)
+        table.write.format("delta").mode("overwrite").option("overwriteSchema", "true").save(path)
         count = spark.read.format("delta").load(path).count()
         total += count
         print(f"{name}: {count}")

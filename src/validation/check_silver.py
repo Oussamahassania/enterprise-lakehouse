@@ -6,7 +6,7 @@ from pyspark.sql import SparkSession, functions as F
 EXPECTED_TYPES = {
     "InvoiceNo": "string", "StockCode": "string", "Description": "string",
     "Quantity": "bigint", "InvoiceDate": "timestamp_ntz", "UnitPrice": "double",
-    "CustomerID": "string", "Country": "string", "LineTotal": "double",
+    "CustomerID": "string", "Country": "string", "LineTotal": "double", "LineNo": "int",
 }
 
 
@@ -61,6 +61,11 @@ def run_checks(sales, cancellations, rejected, bronze):
     # Duplicates
     for name, table in tables.items():
         check(f"{name}: no duplicate rows", stats[name].rows == table.distinct().count())
+
+    # Line key must identify exactly one row
+    for name, table in tables.items():
+        keys = table.select("InvoiceNo", "StockCode", "LineNo").distinct().count()
+        check(f"{name}: (InvoiceNo, StockCode, LineNo) is unique", stats[name].rows == keys)
 
     # Reconciliation with Bronze
     silver_total = s.rows + c.rows + r.rows

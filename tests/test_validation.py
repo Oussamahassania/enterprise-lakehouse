@@ -34,6 +34,12 @@ def test_good_data_passes(data):
     assert run_checks(sales, cancellations, rejected, bronze) == []
 
 
+def test_duplicate_line_key_is_caught(data):
+    bronze, sales, cancellations, rejected = data
+    failures = run_checks(sales.unionByName(sales), cancellations, rejected, bronze)
+    assert "sales: (InvoiceNo, StockCode, LineNo) is unique" in failures
+
+
 def test_negative_quantity_in_sales_is_caught(data):
     bronze, sales, cancellations, rejected = data
     bad_sales = sales.withColumn("Quantity", F.lit(-5).cast("bigint"))

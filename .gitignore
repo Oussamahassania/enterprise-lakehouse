@@ -3,3 +3,4 @@ __pycache__/
 data/*/*
 !data/*/.gitkeep
 data/run_log.jsonl
+spark-warehouse/
