@@ -16,3 +16,5 @@ flowchart LR
 
 ## Run
 python src/run_pipeline.py
+Requires Java 17+ and the pinned versions in requirements.txt (PySpark 4.1 + delta-spark 4.3).
+Scripts need the project root on the path: `PYTHONPATH=. python <script>` (the pipeline runner sets it for you).
