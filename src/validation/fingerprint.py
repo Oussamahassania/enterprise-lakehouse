@@ -1,6 +1,7 @@
 import json
 import sys
-from pyspark.sql import SparkSession, functions as F
+from pyspark.sql import functions as F
+from src.utils.spark_session import get_spark
 
 TABLES = {
     "data/silver/sales": ["Quantity", "LineTotal"],
@@ -11,10 +12,11 @@ TABLES = {
     "data/gold/customers": ["orders", "net_spent"],
 }
 
-spark = SparkSession.builder.appName("Fingerprint").master("local[2]").getOrCreate()
+spark = get_spark("Fingerprint")
 result = {}
 for path, columns in TABLES.items():
-    row = spark.read.parquet(path).agg(
+    fmt = "delta" if path.startswith("data/silver") else "parquet"
+    row = spark.read.format(fmt).load(path).agg(
         F.count("*").alias("rows"),
         *[F.round(F.sum(c), 2).alias(c) for c in columns],
     ).first()

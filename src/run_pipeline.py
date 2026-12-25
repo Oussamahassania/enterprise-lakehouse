@@ -1,4 +1,5 @@
 import json
+import os
 import subprocess
 import sys
 import time
@@ -17,7 +18,8 @@ run = {"started_at": datetime.now().isoformat(timespec="seconds"), "steps": [], 
 for label, script in STEPS:
     print(f"\n=== {label} ===")
     start = time.time()
-    result = subprocess.run([sys.executable, script])
+    # PYTHONPATH="." lets each script import from src.utils
+    result = subprocess.run([sys.executable, script], env={**os.environ, "PYTHONPATH": "."})
     seconds = round(time.time() - start)
     ok = result.returncode == 0
     run["steps"].append({"step": label, "status": "ok" if ok else "failed", "seconds": seconds})
@@ -28,7 +30,6 @@ for label, script in STEPS:
 
 run["finished_at"] = datetime.now().isoformat(timespec="seconds")
 
-# Append one line per run to a log file (JSON Lines format)
 with open("data/run_log.jsonl", "a") as f:
     f.write(json.dumps(run) + "\n")
 

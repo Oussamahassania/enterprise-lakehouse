@@ -15,6 +15,7 @@ contourpy==1.4.0
 cycler==0.12.1
 debugpy==1.8.23
 defusedxml==0.7.1
+delta_spark==4.3.0
 et_xmlfile==2.0.0
 executing==2.3.0
 fastjsonschema==2.22.3
@@ -24,6 +25,7 @@ h11==0.16.0
 httpcore2==2.18.1
 httpx2==2.18.1
 idna==3.22
+importlib_metadata==8.7.1
 iniconfig==2.3.1
 ipykernel==7.4.0
 ipython==9.19.1
@@ -76,7 +78,7 @@ pyarrow==26.0.1
 pycparser==3.12
 Pygments==2.21.0
 pyparsing==3.3.4
-pyspark==4.3.0
+pyspark==4.1.0
 pytest==9.2.0
 python-dateutil==4.0.0
 python-json-logger==4.2.0
@@ -106,3 +108,4 @@ urllib3==2.8.1
 wcwidth==0.9.6
 webcolors==25.10.0
 websocket-client==1.9.2
+zipp==4.1.2

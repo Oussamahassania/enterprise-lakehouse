@@ -1,3 +1,4 @@
+from src.utils.spark_session import get_spark
 from pyspark.sql import SparkSession, functions as F
 
 
@@ -43,9 +44,9 @@ def build_gold(sales, cancellations):
 
 
 def main():
-    spark = SparkSession.builder.appName("SilverToGold").master("local[2]").getOrCreate()
-    sales = spark.read.parquet("data/silver/sales")
-    cancellations = spark.read.parquet("data/silver/cancellations")
+    spark = get_spark("SilverToGold")
+    sales = spark.read.format("delta").load("data/silver/sales")
+    cancellations = spark.read.format("delta").load("data/silver/cancellations")
 
     for name, table in build_gold(sales, cancellations).items():
         table.write.mode("overwrite").parquet(f"data/gold/{name}")
