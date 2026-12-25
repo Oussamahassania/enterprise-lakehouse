@@ -18,3 +18,10 @@ flowchart LR
 python src/run_pipeline.py
 Requires Java 17+ and the pinned versions in requirements.txt (PySpark 4.1 + delta-spark 4.3).
 Scripts need the project root on the path: `PYTHONPATH=. python <script>` (the pipeline runner sets it for you).
+
+## Delta Lake (v3.0)
+- Silver is stored as Delta tables: ACID writes, schema enforcement, full version history.
+- `LineNo` surrogate key: `(InvoiceNo, StockCode)` is not unique in the source (5,276 rows share a key), so lines are numbered within each invoice and product.
+- `MERGE` applies an update file of corrected and new lines without duplicates. Re-applying the same file changes nothing.
+- Time travel and `RESTORE` roll Silver back to any earlier version.
+- Known limit: a full pipeline run rebuilds Silver from Bronze and discards merged updates. The next design step is to land updates in Bronze first.
