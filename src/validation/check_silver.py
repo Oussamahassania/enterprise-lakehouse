@@ -1,3 +1,4 @@
+from src.utils.bronze import read_bronze_initial
 from src.utils.spark_session import get_spark
 import sys
 import time
@@ -84,7 +85,7 @@ def main():
         spark.read.format("delta").load("data/silver/sales"),
         spark.read.format("delta").load("data/silver/cancellations"),
         spark.read.format("delta").load("data/silver/rejected"),
-        spark.read.parquet("data/bronze/online_retail.parquet"),
+        read_bronze_initial(spark),
     )
     print(f"{len(failures)} check(s) failed in {time.time() - start:.0f}s")
     spark.stop()

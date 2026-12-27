@@ -1,7 +1,9 @@
-from pyspark.sql import SparkSession, functions as F
+from pyspark.sql import functions as F
+from src.utils.bronze import read_bronze_initial
+from src.utils.spark_session import get_spark
 
-spark = SparkSession.builder.appName("ProfileBronze").master("local[2]").getOrCreate()
-df = spark.read.parquet("data/bronze/online_retail.parquet")
+spark = get_spark("ProfileBronze")
+df = read_bronze_initial(spark)
 
 print("Missing values per column:")
 df.select([F.count(F.when(F.col(c).isNull(), 1)).alias(c) for c in df.columns]).show()

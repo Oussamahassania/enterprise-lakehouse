@@ -1,3 +1,4 @@
+from src.utils.bronze import read_bronze_initial
 from src.utils.spark_session import get_spark
 from pyspark.sql import SparkSession, Window, functions as F
 
@@ -27,7 +28,7 @@ def transform(bronze):
 
 def main():
     spark = get_spark("BronzeToSilver")
-    bronze = spark.read.parquet("data/bronze/online_retail.parquet")
+    bronze = read_bronze_initial(spark)
 
     total = 0
     for name, table in transform(bronze).items():
