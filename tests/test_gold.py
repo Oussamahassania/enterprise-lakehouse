@@ -28,7 +28,6 @@ def gold():
         ('C6', '85123A', 'HEART',     -1, '2011-01-11 10:00:00', 5.0,  'C3', 'UK', -5.0)
     """)
     yield build_gold(sales, cancellations)
-    spark.stop()
 
 
 def test_monthly_revenue_gross_and_net(gold):

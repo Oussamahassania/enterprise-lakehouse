@@ -15,8 +15,7 @@ TABLES = {
 spark = get_spark("Fingerprint")
 result = {}
 for path, columns in TABLES.items():
-    fmt = "delta" if path.startswith("data/silver") else "parquet"
-    row = spark.read.format(fmt).load(path).agg(
+    row = spark.read.format("delta").load(path).agg(
         F.count("*").alias("rows"),
         *[F.round(F.sum(c), 2).alias(c) for c in columns],
     ).first()

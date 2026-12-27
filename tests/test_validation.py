@@ -8,7 +8,6 @@ from src.validation.check_silver import run_checks
 def spark():
     session = SparkSession.builder.master("local[1]").getOrCreate()
     yield session
-    session.stop()
 
 
 @pytest.fixture()

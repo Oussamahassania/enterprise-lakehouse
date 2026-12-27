@@ -49,7 +49,7 @@ def main():
     cancellations = spark.read.format("delta").load("data/silver/cancellations")
 
     for name, table in build_gold(sales, cancellations).items():
-        table.write.mode("overwrite").parquet(f"data/gold/{name}")
+        table.write.format("delta").mode("overwrite").save(f"data/gold/{name}")
         print(name)
         table.show(13, truncate=False)
 

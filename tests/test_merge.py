@@ -7,7 +7,6 @@ from src.utils.spark_session import get_spark
 def spark():
     session = get_spark("MergeTest")
     yield session
-    session.stop()
 
 
 def lines(spark, values):
