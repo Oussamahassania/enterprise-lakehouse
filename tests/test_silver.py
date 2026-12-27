@@ -29,4 +29,3 @@ def test_silver_rules():
     assert lamp.LineTotal == 15.3
     mug_lines = [r.LineNo for r in tables["sales"].filter("InvoiceNo = '5'").orderBy("Quantity").collect()]
     assert mug_lines == [1, 2]                    # same invoice and product get different line numbers
-    spark.stop()
