@@ -6,7 +6,7 @@ import time
 from datetime import datetime
 
 STEPS = [
-    ("Bronze: ingest Excel to Parquet", "src/ingestion/read_dataset.py"),
+    ("Bronze: ingest Excel to Delta", "src/ingestion/read_dataset.py"),
     ("Silver: clean and split", "src/transformations/bronze_to_silver.py"),
     ("Validation: Silver quality gate", "src/validation/check_silver.py"),
     ("Gold: business tables", "src/transformations/silver_to_gold.py"),
