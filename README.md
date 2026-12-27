@@ -25,3 +25,5 @@ Scripts need the project root on the path: `PYTHONPATH=. python <script>` (the p
 - `MERGE` applies an update file of corrected and new lines without duplicates. Re-applying the same file changes nothing.
 - Time travel and `RESTORE` roll Silver back to any earlier version.
 - Known limit: a full pipeline run rebuilds Silver from Bronze and discards merged updates. The next design step is to land updates in Bronze first.
+- Gold tables are Delta too. Bronze stays raw Parquet for now.
+- Tests share one Delta-enabled Spark session (`tests/conftest.py`). Don't add scripts named `*_test.py` that start Spark at import time, because pytest imports them and Spark can't add the Delta jar afterwards.
